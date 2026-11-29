@@ -62,6 +62,14 @@ main > .wrap{max-width:none;margin:0}
 .tile{padding:14px 16px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
 .tile.in .val{color:var(--ok)}
 .tile.due .val{color:var(--warn)}
+.totband{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.totband .lbl{font-size:12px;color:var(--muted)}
+.totband .big{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15}
+.totband .part{display:flex;flex-direction:column;gap:1px}
+.totband .part b{font-family:var(--display);font-size:18px}
+.totbar{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.totbar .track{height:10px;border-radius:5px;background:rgba(255,179,71,.28);overflow:hidden;display:flex}
+.totbar .track i{display:block;height:100%;background:var(--ok)}
 .rec-badge{font-size:13px;color:var(--muted)}.rec-badge b{color:var(--warn)}.rec-badge b.ok{color:var(--ok)}
 .tile .lbl{font-size:12px;color:var(--muted)}
 .tile .val{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.2}
@@ -219,6 +227,12 @@ a.wa{color:var(--cyan);text-decoration:none}a.wa:hover{text-decoration:underline
 
   <!-- INÍCIO -->
   <section id="v-painel" class="wrap">
+    <div class="totband" aria-label="Total em vendas">
+      <div class="part"><span class="lbl">Total em vendas · desde o início</span><span class="big num" id="tTot">R$ 0,00</span></div>
+      <div class="part"><span class="lbl">Recebido</span><b class="num" id="tRec" style="color:var(--ok)">R$ 0,00</b></div>
+      <div class="part"><span class="lbl">A receber</span><b class="num" id="tAre" style="color:var(--warn)">R$ 0,00</b></div>
+      <div class="totbar"><div class="track" role="img" id="tBarWrap" aria-label="Parte recebida"><i id="tBar" style="width:0%"></i></div><span class="lbl" id="tPct">0% recebido</span></div>
+    </div>
     <div class="bar">
       <h2>Resumo do mês</h2>
       <div class="month"><button id="mPrev" aria-label="Mês anterior">‹</button><span id="mLabel" class="num"></span><button id="mNext" aria-label="Próximo mês">›</button></div>
@@ -821,6 +835,11 @@ function render(){
    $('#kRec').textContent=brl(rp+av);$('#kRecSub').textContent=(rp||av)?`${brl(rp)} de pedidos`+(av?` · ${brl(av)} de vendas avulsas`:''):'pedidos pagos e vendas avulsas';
    const pend=store.pedidos.filter(o=>o.status!=='cancelado'&&aReceber(o)>0),are=pend.reduce((s,o)=>s+aReceber(o),0);
    $('#kAre').textContent=brl(are);$('#kAreSub').textContent=pend.length?`${pend.length} pedido${pend.length>1?'s':''} com saldo pendente`:'nenhum valor pendente';
+   {let recAll=0;store.pedidos.forEach(o=>recebimentos(o).forEach(r=>recAll+=r.valor));
+    recAll+=store.vendas.filter(v=>!v.pedidoId).reduce((s,v)=>s+v.preco*v.qtd,0);
+    const tot=recAll+are,pct=tot?Math.round(recAll/tot*100):0;
+    $('#tTot').textContent=brl(tot);$('#tRec').textContent=brl(recAll);$('#tAre').textContent=brl(are);
+    $('#tBar').style.width=pct+'%';$('#tPct').textContent=pct+'% recebido';$('#tBarWrap').setAttribute('aria-label',pct+'% recebido');}
    $('#pRecBadge').innerHTML=pend.length||rp?`A receber <b class="num">${brl(are)}</b> · Recebido no mês <b class="num ok">${brl(rp)}</b>`:'';}
 
   $('#vCount').textContent=vend.length?vend.length+' no mês':'';
