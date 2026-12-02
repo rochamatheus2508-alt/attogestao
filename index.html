@@ -205,6 +205,25 @@ fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--
 .cat-link{display:inline-block;color:var(--cyan);text-decoration:none;font-size:12px;margin-top:6px}
 .cat-link:hover{text-decoration:underline}
 @media (max-width:620px){.catgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bfgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bfgrid .wide{grid-column:1/-1}}
+.ct-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.ct-sum b{color:var(--fg)}
+.catrow{display:grid;grid-template-columns:minmax(0,1.7fr) auto 118px minmax(0,1fr) 118px auto;gap:10px;align-items:end;padding:12px 2px;border-top:1px solid var(--line)}
+.catrow:first-child{border-top:0}
+.catrow .t{font-weight:600}
+.catrow .m{font-size:12px;color:var(--muted);margin-top:2px}
+.catrow.off .withthumb{opacity:.55}
+.catrow .f input,.catrow .f select{background:var(--night);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:34px;width:100%}
+.catrow .f input:focus,.catrow .f select:focus{border-color:var(--cyan);outline:none}
+.catrow.off .f{opacity:.5}
+.sw-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--muted);min-height:34px;white-space:nowrap}
+.sw-toggle input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;flex:0 0 auto;transition:background .15s}
+.sw-toggle input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform .15s}
+.sw-toggle input:checked{background:var(--ok)}
+.sw-toggle input:checked::after{transform:translateX(16px)}
+.sw-toggle input:checked+span{color:var(--fg)}
+.ct-actions{display:flex;gap:8px;flex-wrap:wrap}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+@media (max-width:760px){.catrow{grid-template-columns:repeat(2,minmax(0,1fr))}.catrow .withthumb{grid-column:1/-1}.catrow .sw-toggle{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -232,6 +251,7 @@ fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--
       <button role="tab" id="tab-pedidos" aria-selected="false" data-tab="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 11h6M9 15h4"/></svg>Pedidos</button>
       <button role="tab" id="tab-clientes" aria-selected="false" data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.5 3.5 5.2"/></svg>Clientes</button>
       <button role="tab" id="tab-produtos" aria-selected="false" data-tab="produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Produtos</button>
+      <button role="tab" id="tab-catalogo" aria-selected="false" data-tab="catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></svg>Catálogo</button>
       <button role="tab" id="tab-calc" aria-selected="false" data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Precificação</button>
     </nav>
     <div class="side-foot"><div id="who">@atto_studio3D</div><a class="cat-link" href="https://atto-catalogo.vercel.app" target="_blank" rel="noopener">Ver catálogo →</a><br><button class="mini" type="button" id="logout" hidden style="padding-left:0">Sair</button></div>
@@ -405,8 +425,11 @@ fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--
     </div>
   </section>
 
-  <!-- PRODUTOS -->
-  <section id="v-produtos" class="wrap" hidden>
+  <!-- CATÁLOGO -->
+  <section id="v-catalogo" class="wrap" hidden>
+    <div class="bar"><h2>Catálogo</h2>
+      <div class="ct-actions"><button class="btn g" type="button" id="ctCopy">Copiar link</button><a class="btn c" href="https://atto-catalogo.vercel.app" target="_blank" rel="noopener">Abrir catálogo ↗</a></div></div>
+    <div class="ct-sum" id="ctSum"></div>
     <div class="card" id="bfCard">
       <div class="card-h"><h3>Black no catálogo</h3><span class="hint" id="bfInfo"></span></div>
       <form class="bfgrid" id="fBlack" autocomplete="off">
@@ -415,8 +438,18 @@ fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--
         <div class="f"><label for="bfFim">Termina em</label><input id="bfFim" type="date"></div>
         <button class="btn y" type="submit">Salvar</button>
       </form>
-      <span class="hint">Coloque o "Preço na Black" em cada produto (botão Editar). Depois da data final, as ofertas somem do catálogo sozinhas.</span>
+      <span class="hint">Coloque o "Preço na Black" de cada produto na lista abaixo. Depois da data final, as ofertas somem do catálogo sozinhas.</span>
     </div>
+    <div class="card">
+      <div class="card-h"><h3>Produtos no catálogo</h3><span class="hint">As mudanças vão para o catálogo na hora.</span></div>
+      <div class="chips" id="ctChips"></div>
+      <input class="search" id="ctSearch" type="search" placeholder="Buscar produto ou categoria" aria-label="Buscar no catálogo">
+      <div class="list" id="lCat"></div>
+    </div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section id="v-produtos" class="wrap" hidden>
     <div class="bar"><h2>Produtos</h2><button class="btn y" type="button" id="newProd">Novo produto</button></div>
     <div class="card">
       <div class="card-h"><h3>Meus produtos</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="recalcInfo">O custo de cada produto é usado no lucro das vendas.</span><button class="btn g" type="button" id="recalcBtn">Recalcular custos</button></div></div>
@@ -472,7 +505,7 @@ const mKey=()=>cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
 const prodById=id=>store.produtos.find(p=>p.id===id);
 
 /* ---------- abas ---------- */
-const TABS=['painel','pedidos','clientes','produtos','calc'];
+const TABS=['painel','pedidos','clientes','produtos','catalogo','calc'];
 function go(t){const b=$('#tab-'+t);if(b)b.click()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
@@ -932,7 +965,7 @@ function render(){
       <div class="prog"><i style="width:${Math.round(a.pagas/a.n*100)}%"></i></div></div>
     <div class="r"><span class="m">falta</span><span class="amt num">${brl(a.rest)}</span><button class="mini" data-edit-g="${esc(a.prox.id)}">Editar</button><button class="mini" data-del-g="${esc(a.g[0].grupo)}">Excluir</button></div></div>`).join('');
 
-  renderPedidos();renderClientes();applyFil(false);agendarRecalc();renderBlack();migrarFotos();
+  renderPedidos();renderClientes();applyFil(false);agendarRecalc();renderBlack();renderCatalogo();migrarFotos();
   $('#dlCatg').innerHTML=[...new Set(store.produtos.map(p=>p.categoria).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
   const sold={};store.vendas.forEach(v=>sold[v.produtoId]=(sold[v.produtoId]||0)+v.qtd);
   const ps=store.produtos.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -979,6 +1012,46 @@ function renderBlack(){
 $('#fBlack').addEventListener('submit',async e=>{e.preventDefault();
   await setDoc('config','black',{ativa:$('#bfOn').checked,titulo:$('#bfTit').value.trim(),fim:$('#bfFim').value});
   bfLoaded=true;renderBlack()});
+
+/* ---------- gerenciar catálogo ---------- */
+let ctFilter='todos';
+const faltando=p=>[!p.foto&&'foto',!p.descricao&&'descrição',!p.categoria&&'categoria'].filter(Boolean);
+const lojaDe=p=>p.catalogo==='tatico'?'tatico':'studio';
+function renderCatalogo(){
+  const ps=store.produtos.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+  const on=ps.filter(p=>p.noCatalogo),nS=on.filter(p=>lojaDe(p)==='studio').length,nT=on.length-nS;
+  const nOff=ps.length-on.length,nMiss=on.filter(p=>faltando(p).length).length;
+  $('#ctSum').innerHTML=`<span><b class="num">${nS}</b> no Atto Studio</span><span><b class="num">${nT}</b> no Atto Tático</span><span><b class="num">${nOff}</b> fora do catálogo</span>${nMiss?`<span class="soon-t">${nMiss} com informação faltando</span>`:''}`;
+  const chips=[['todos','Todos',ps.length],['on','No catálogo',on.length],['off','Fora do catálogo',nOff],['studio','Studio',nS],['tatico','Tático',nT],['miss','Faltando info',nMiss]];
+  $('#ctChips').innerHTML=chips.map(([k,l,n])=>`<button class="chip" type="button" data-ctf="${k}" aria-pressed="${ctFilter===k}">${l} <b class="num">${n}</b></button>`).join('');
+  const ae=document.activeElement;if($('#lCat').contains(ae)&&ae.matches('input,select'))return;
+  const q=norm($('#ctSearch').value);
+  let list=ps.filter(p=>ctFilter==='todos'||(ctFilter==='on'&&p.noCatalogo)||(ctFilter==='off'&&!p.noCatalogo)||
+    (ctFilter==='studio'&&p.noCatalogo&&lojaDe(p)==='studio')||(ctFilter==='tatico'&&p.noCatalogo&&lojaDe(p)==='tatico')||(ctFilter==='miss'&&p.noCatalogo&&faltando(p).length));
+  if(q)list=list.filter(p=>norm(p.nome).includes(q)||norm(p.categoria).includes(q));
+  $('#lCat').innerHTML=list.length?list.map(p=>{const m=faltando(p);return `<div class="catrow${p.noCatalogo?'':' off'}" data-pid="${esc(p.id)}">
+    <div class="withthumb">${thumbHtml(p,'')}<div style="min-width:0"><div class="t">${esc(p.nome)}</div>
+      <div class="m num">${brl(p.preco)}${p.precoBlack!=null?` · na Black ${brl(p.precoBlack)}`:''}</div>
+      ${p.noCatalogo&&m.length?`<div class="m soon-t">Falta ${m.join(', ')}</div>`:''}</div></div>
+    <label class="sw-toggle"><input type="checkbox" data-ct="noCatalogo"${p.noCatalogo?' checked':''} aria-label="Mostrar ${esc(p.nome)} no catálogo"><span>No catálogo</span></label>
+    <div class="f"><label>Loja</label><select data-ct="catalogo"><option value="studio"${lojaDe(p)==='studio'?' selected':''}>Studio</option><option value="tatico"${lojaDe(p)==='tatico'?' selected':''}>Tático</option></select></div>
+    <div class="f"><label>Categoria</label><input data-ct="categoria" type="text" maxlength="40" list="dlCatg" value="${esc(p.categoria||'')}" placeholder="Ex.: Natal"></div>
+    <div class="f"><label>Preço na Black</label><input data-ct="precoBlack" type="number" min="0" step="0.01" value="${p.precoBlack!=null?p.precoBlack:''}" placeholder="—"></div>
+    <button class="mini" type="button" data-edit="${esc(p.id)}">Editar detalhes</button>
+  </div>`}).join(''):`<div class="empty">${ps.length?'Nenhum produto neste filtro.':'Cadastre produtos na Precificação para colocá-los no catálogo.'}</div>`;
+}
+$('#lCat').addEventListener('change',e=>{const el=e.target.closest('[data-ct]');if(!el)return;
+  const id=el.closest('[data-pid]').dataset.pid,k=el.dataset.ct;
+  let v=el.type==='checkbox'?el.checked:el.value.trim();
+  if(k==='precoBlack')v=v===''?null:Math.round(num(v)*100)/100;
+  el.blur();upd('produtos',id,{[k]:v});
+});
+$('#lCat').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=text],input[type=number]')){e.preventDefault();e.target.blur()}});
+$('#ctChips').addEventListener('click',e=>{const b=e.target.closest('[data-ctf]');if(!b)return;ctFilter=b.dataset.ctf;renderCatalogo()});
+$('#ctSearch').addEventListener('input',renderCatalogo);
+$('#ctCopy').addEventListener('click',async()=>{const b=$('#ctCopy'),url='https://atto-catalogo.vercel.app';
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copiado'}catch(e){b.textContent=url}
+  setTimeout(()=>{b.textContent='Copiar link'},2500)});
 drawFoto();drawCores();drawCalc();render();
 
 /* ---------- conexão (Supabase) ---------- */
