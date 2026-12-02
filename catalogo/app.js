@@ -1,3 +1,32 @@
+
+/* galeria de fotos + visualizador */
+(function(){
+  var css = `
+.gal{position:relative;overflow:hidden;background:#1b1622;max-width:100%;display:flex;flex-direction:column;justify-content:center;min-width:0}
+@media (min-width:720px){.gal{min-height:100%;align-self:stretch}}
+.gal-bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(28px) saturate(1.1);opacity:.55;transform:scale(1.05)}
+.gal-main{position:relative;display:block;width:100%;aspect-ratio:1/1;border:0;padding:0;margin:0;background:none;cursor:zoom-in}
+.gal-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.gal-zoom{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;pointer-events:none}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#221a2e;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gal-nav.p{left:10px}.gal-nav.n{right:10px}
+.gal-ths{position:relative;display:flex;gap:8px;padding:10px;overflow-x:auto;justify-content:center}
+.gal-th{flex:0 0 auto;width:54px;height:54px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:#000;cursor:pointer;opacity:.7}
+.gal-th[aria-current="true"]{border-color:#fff;opacity:1}
+.gal-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(10,8,14,.96);display:flex;flex-direction:column}
+.lb[hidden]{display:none!important}
+.lb-top{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-weight:700}
+.lb-top button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.lb-sc{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-sc::-webkit-scrollbar{display:none}
+.lb-sl{flex:0 0 100%;height:100%;box-sizing:border-box;scroll-snap-align:center;display:grid;place-items:center;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.lb-sl img{max-width:100%;max-height:calc(100dvh - 100px);object-fit:contain;display:block}
+.lb .gal-nav{background:rgba(255,255,255,.14);color:#fff}
+@media (max-width:719px){.lb .gal-nav{display:none}}
+`;
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+})();
 /* Black: estilos e espaços na página, injetados aqui */
 (function(){
   const st = document.createElement("style");
@@ -140,10 +169,49 @@ function swatches(cores){
   }).join("");
 }
 
+const prazoTxt = v => { const t = String(v).trim(); return /^\d+$/.test(t) ? t + (t === "1" ? " dia útil" : " dias úteis") : t; };
+const fotosDe = p => (p.fotos && p.fotos.length ? p.fotos : (p.foto ? [p.foto] : [])).map(safeImg).filter(Boolean);
+let galF = [], galI = 0;
+function galHtml(p){
+  galF = fotosDe(p); galI = 0;
+  const f = galF[0], many = galF.length > 1;
+  return `<div class="gal" id="gal"><img class="gal-bg" id="galBg" src="${esc(f)}" alt="" aria-hidden="true">
+    <button class="gal-main" type="button" id="galMain" aria-label="Ampliar foto"><img id="galImg" src="${esc(f)}" alt="${esc(p.nome)}"></button>
+    <span class="gal-zoom">⤢ Ampliar${many ? ` · <span id="galN">1</span>/${galF.length}` : ""}</span>
+    ${many ? `<button class="gal-nav p" type="button" data-gal="-1" aria-label="Foto anterior">‹</button><button class="gal-nav n" type="button" data-gal="1" aria-label="Próxima foto">›</button>
+    <div class="gal-ths">${galF.map((u,k) => `<button class="gal-th" type="button" data-gi="${k}" aria-current="${k===0}" aria-label="Foto ${k+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+  </div>`;
+}
+function galGo(k){
+  if (!galF.length) return; galI = (k + galF.length) % galF.length;
+  $("#galImg").src = galF[galI]; $("#galBg").src = galF[galI];
+  if ($("#galN")) $("#galN").textContent = galI + 1;
+  document.querySelectorAll(".gal-th").forEach((b,j) => b.setAttribute("aria-current", j === galI));
+}
+function lbOpen(){
+  let lb = $("#lb");
+  if (!lb){ lb = document.createElement("div"); lb.className = "lb"; lb.id = "lb"; lb.hidden = true; lb.setAttribute("role","dialog"); lb.setAttribute("aria-modal","true"); lb.setAttribute("aria-label","Fotos do produto"); document.body.appendChild(lb);
+    lb.addEventListener("click", e => { const nv = e.target.closest("[data-lb]");
+      if (e.target.closest("#lbX") || e.target.classList.contains("lb-sl")) return lbClose();
+      if (nv) lbGo(lbIdx() + Number(nv.dataset.lb)); });
+  }
+  const many = galF.length > 1;
+  lb.innerHTML = `<div class="lb-top"><span id="lbN">${many ? (galI+1)+" / "+galF.length : ""}</span><button type="button" id="lbX">Fechar ✕</button></div>
+    <div class="lb-sc" id="lbSc">${galF.map(u => `<div class="lb-sl"><img src="${esc(u)}" alt=""></div>`).join("")}</div>
+    ${many ? `<button class="gal-nav p" type="button" data-lb="-1" aria-label="Foto anterior">‹</button><button class="gal-nav n" type="button" data-lb="1" aria-label="Próxima foto">›</button>` : ""}`;
+  lb.hidden = false;
+  const sc = $("#lbSc"); sc.scrollLeft = sc.clientWidth * galI;
+  sc.addEventListener("scroll", () => { if ($("#lbN") && many) $("#lbN").textContent = (lbIdx()+1) + " / " + galF.length; }, { passive: true });
+  $("#lbX").focus();
+}
+const lbIdx = () => { const sc = $("#lbSc"); return sc ? Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth)) : 0; };
+function lbGo(k){ const sc = $("#lbSc"); if (!sc) return; k = Math.max(0, Math.min(galF.length-1, k)); sc.children[k].scrollIntoView({behavior:"smooth", block:"nearest", inline:"center"}); }
+function lbClose(){ const lb = $("#lb"); if (!lb || lb.hidden) return; const k = lbIdx(); lb.hidden = true; galGo(k); $("#galMain") && $("#galMain").focus(); }
+
 function openModal(id){
   const C = DATA[view]; const i = C.produtos.findIndex(p => p.id === id); const p = C.produtos[i]; if (!p) return;
   const url = safeUrl(C.contatoUrl);
-  $("#sheet").innerHTML = `${thumb(p,i)}<div class="sheet-body">
+  $("#sheet").innerHTML = `${fotosDe(p).length ? galHtml(p) : thumb(p,i)}<div class="sheet-body">
     <button class="sheet-close" type="button" id="mclose">Fechar ✕</button>
     <span class="card-cat">${esc(p.cat)}</span>
     <h3 id="m-title">${esc(p.nome)}</h3>
@@ -154,21 +222,33 @@ function openModal(id){
       ${p.med ? `<dt>Medidas</dt><dd>${esc(p.med)}</dd>` : ""}
       ${p.material ? `<dt>Material</dt><dd>${esc(p.material)}</dd>` : ""}
       ${(p.cores||[]).length ? `<dt>Cores</dt><dd><div class="swatches">${swatches(p.cores)}</div></dd>` : ""}
-      ${p.prazo ? `<dt>Prazo</dt><dd>${esc(p.prazo)}</dd>` : ""}
+      ${p.prazo ? `<dt>Prazo</dt><dd>${esc(prazoTxt(p.prazo))}</dd>` : ""}
     </dl>
     ${url ? `<div class="cta"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(C.contatoTexto||"Fazer pedido")} →</a><small>Mande o nome do produto e a cor que você quer.</small></div>` : ""}
   </div>`;
   $("#modal").hidden = false; document.body.style.overflow = "hidden"; $("#mclose").focus();
 }
-function closeModal(){ $("#modal").hidden = true; document.body.style.overflow = ""; }
+function closeModal(){ const lb = $("#lb"); if (lb) lb.hidden = true; $("#modal").hidden = true; document.body.style.overflow = ""; }
 
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; catSel = b.dataset.c; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===b)); render(); });
 $("#bfBand").addEventListener("click", e => { if (e.target.id !== "bfVer") return; catSel = "__bf"; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.c==="__bf")); render(); $("#grid").scrollIntoView({behavior:"smooth", block:"start"}); });
 $("#q").addEventListener("input", e => { q = e.target.value; render(); });
 $("#sort").addEventListener("change", e => { sort = e.target.value; render(); });
 $("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openModal(c.dataset.id); });
-$("#modal").addEventListener("click", e => { if (e.target.id==="modal" || e.target.id==="mclose") closeModal(); });
-document.addEventListener("keydown", e => { if (e.key==="Escape" && !$("#modal").hidden) closeModal(); });
+$("#modal").addEventListener("click", e => {
+  if (e.target.id==="modal" || e.target.id==="mclose") return closeModal();
+  if (e.target.closest("#galMain")) return lbOpen();
+  const nv = e.target.closest("[data-gal]"); if (nv) return galGo(galI + Number(nv.dataset.gal));
+  const th = e.target.closest("[data-gi]"); if (th) galGo(Number(th.dataset.gi));
+});
+document.addEventListener("keydown", e => {
+  const lb = $("#lb");
+  if (lb && !lb.hidden){ if (e.key==="Escape") lbClose(); else if (e.key==="ArrowRight") lbGo(lbIdx()+1); else if (e.key==="ArrowLeft") lbGo(lbIdx()-1); return; }
+  if ($("#modal").hidden) return;
+  if (e.key==="Escape") closeModal();
+  else if (galF.length > 1 && e.key==="ArrowRight") galGo(galI+1);
+  else if (galF.length > 1 && e.key==="ArrowLeft") galGo(galI-1);
+});
 $("#back").addEventListener("click", () => { location.hash = ""; setView(null); });
 window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
 setView(location.hash.slice(1));
@@ -189,7 +269,7 @@ async function sbGet(path){
     prods.forEach(r => {
       const k = r.catalogo === "tatico" ? "tatico" : "studio";
       DATA[k].produtos.push({ id: r.id, nome: r.nome || "", cat: r.categoria || "Outros", price: r.preco, precoBlack: r.preco_black,
-        desc: r.descricao || "", med: r.medidas || "", material: r.material || "", cores: Array.isArray(r.cores) ? r.cores : [], prazo: r.prazo || "", foto: r.foto || "" });
+        desc: r.descricao || "", med: r.medidas || "", material: r.material || "", cores: Array.isArray(r.cores) ? r.cores : [], prazo: r.prazo || "", foto: r.foto || "", fotos: Array.isArray(r.fotos) ? r.fotos : [] });
     });
     carregado = true;
   } catch (e) { erroCarga = true; }

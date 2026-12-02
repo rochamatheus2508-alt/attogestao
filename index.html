@@ -145,6 +145,12 @@ a.wa{color:var(--cyan);text-decoration:none}a.wa:hover{text-decoration:underline
 .photo-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .ph{width:96px;height:96px;border-radius:8px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;overflow:hidden;flex:0 0 auto;background:var(--night)}
 .ph img{width:100%;height:100%;object-fit:cover}
+.ph-list{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ph-item{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--night);flex:0 0 auto}
+.ph-item img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-item.capa{outline:2px solid var(--cyan);outline-offset:1px}
+.ph-item .cap{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.65);color:#fff;border:0;cursor:pointer}
+.ph-item .del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 .thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:0 0 auto;background:var(--panel2);display:block}
 .thumb.sm{width:34px;height:34px}
 .thumb.empty{display:flex;align-items:center;justify-content:center;color:var(--muted)}
@@ -433,12 +439,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <form class="grid" id="fCalc" autocomplete="off">
           <div class="f s6"><label for="pNome">Nome do produto</label><input id="pNome" type="text" maxlength="60" placeholder="Ex.: Presépio" required></div>
           <div class="f s6"><span class="lbl-like" style="font-size:11.5px;color:var(--muted)">Foto do produto</span>
-            <div class="photo-row"><div class="ph" id="pFotoPrev">sem foto</div>
+            <div class="photo-row"><div class="ph-list" id="pFotoPrev"></div>
               <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
-                <label class="btn g" for="pFoto" style="display:inline-flex;align-items:center">Escolher foto</label>
-                <input id="pFoto" type="file" accept="image/*" hidden>
-                <button class="mini" type="button" id="pFotoDel" hidden style="padding-left:0">Remover foto</button>
-                <span class="hint">A foto é reduzida automaticamente para não pesar.</span></div></div></div>
+                <label class="btn g" for="pFoto" style="display:inline-flex;align-items:center">Adicionar fotos</label>
+                <input id="pFoto" type="file" accept="image/*" multiple hidden>
+                <button class="mini" type="button" id="pFotoDel" hidden style="padding-left:0">Remover todas</button>
+                <span class="hint">Até 8 fotos. A marcada como <b>Capa</b> aparece primeiro no catálogo.</span></div></div></div>
           <div class="f s6"><span style="font-size:11.5px;color:var(--muted)">Cores disponíveis</span>
             <div class="chips" id="pCores"></div>
             <div class="filrow" style="max-width:340px"><input id="pCorNova" type="text" maxlength="24" placeholder="Outra cor (ex.: Azul bebê)" aria-label="Nova cor"><button class="btn g" type="button" id="pCorAdd">Adicionar</button></div></div>
@@ -797,8 +803,14 @@ $('#fixFil').onclick=async()=>{const v=Math.round(num($('#pFil').value)*100)/100
 let autoRecalc=null,autoFeito=false;
 function agendarRecalc(){if(autoFeito||!filFixo())return;clearTimeout(autoRecalc);autoRecalc=setTimeout(()=>{autoFeito=true;recalcTudo(null,true)},2500)}
 $('#useSug').onclick=()=>{$('#pPreco').value=calc().sug.toFixed(2);drawCalc()};
-let fotoAtual=null,coresSel=[];
-function drawFoto(){$('#pFotoPrev').innerHTML=fotoAtual?`<img src="${fotoAtual}" alt="Foto do produto">`:'sem foto';$('#pFotoDel').hidden=!fotoAtual}
+let fotosAtual=[],coresSel=[];const MAXF=8;
+const fotosDe=p=>Array.isArray(p.fotos)&&p.fotos.length?p.fotos.filter(Boolean):(p.foto?[p.foto]:[]);
+function drawFoto(){
+  $('#pFotoPrev').innerHTML=fotosAtual.length?fotosAtual.map((f,i)=>`<div class="ph-item${i?'':' capa'}"><img src="${f}" alt="Foto ${i+1}">${i?`<button class="cap" type="button" data-fcap="${i}">Tornar capa</button>`:'<span class="cap">Capa</span>'}<button class="del" type="button" data-fdel="${i}" aria-label="Remover foto ${i+1}">✕</button></div>`).join(''):'<div class="ph">sem foto</div>';
+  $('#pFotoDel').hidden=fotosAtual.length<2}
+$('#pFotoPrev').addEventListener('click',e=>{const d=e.target.closest('[data-fdel]'),c=e.target.closest('[data-fcap]');
+  if(d){fotosAtual.splice(+d.dataset.fdel,1);drawFoto()}
+  if(c){const i=+c.dataset.fcap;fotosAtual.unshift(fotosAtual.splice(i,1)[0]);drawFoto()}});
 function drawCores(){
   const nomes=[...PALETA.map(x=>x[0]),...coresSel.filter(c=>!PALETA.some(x=>x[0]===c))];
   $('#pCores').innerHTML=nomes.map(n=>`<button class="cor-chip" type="button" data-cor="${esc(n)}" aria-pressed="${coresSel.includes(n)}">${dot(n)}${esc(n)}</button>`).join('');
@@ -807,16 +819,16 @@ $('#pCores').addEventListener('click',e=>{const b=e.target.closest('[data-cor]')
   coresSel=coresSel.includes(n)?coresSel.filter(x=>x!==n):[...coresSel,n];drawCores()});
 const addCor=()=>{const n=$('#pCorNova').value.trim();if(!n)return;const cap=n.charAt(0).toUpperCase()+n.slice(1);if(!coresSel.includes(cap))coresSel.push(cap);$('#pCorNova').value='';drawCores()};
 $('#pCorAdd').onclick=addCor;$('#pCorNova').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCor()}});
-$('#pFotoDel').onclick=()=>{fotoAtual=null;drawFoto()};
-$('#pFoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
-    const M=900,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');
+$('#pFotoDel').onclick=()=>{fotosAtual=[];drawFoto()};
+const lerFoto=f=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
+    const M=1400,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    fotoAtual=c.toDataURL('image/jpeg',0.8);drawFoto()};
-    img.onerror=()=>{$('#pFotoPrev').textContent='formato não suportado'};img.src=rd.result};rd.readAsDataURL(f)});
+    res(c.toDataURL('image/jpeg',0.88))};img.onerror=()=>res(null);img.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(f)});
+$('#pFoto').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];e.target.value='';
+  for(const f of fs){if(fotosAtual.length>=MAXF)break;const d=await lerFoto(f);if(d){fotosAtual.push(d);drawFoto()}}});
 function catOff(){$('#catBox').dataset.off=$('#ctShow').checked?'0':'1'}
 $('#ctShow').addEventListener('change',catOff);
-function resetCalc(){$('#fCalc').reset();setTimeout(catOff,0);editId=null;fotoAtual=null;coresSel=[];drawFoto();drawCores();applyFil(true);$('#calcTitle').textContent='Calculadora de preço';$('#pSave').textContent='Salvar produto';$('#pCancel').hidden=true;drawCalc()}
+function resetCalc(){$('#fCalc').reset();setTimeout(catOff,0);editId=null;fotosAtual=[];coresSel=[];drawFoto();drawCores();applyFil(true);$('#calcTitle').textContent='Calculadora de preço';$('#pSave').textContent='Salvar produto';$('#pCancel').hidden=true;drawCalc()}
 $('#calcReset').onclick=resetCalc;$('#newProd').onclick=()=>{resetCalc();go('calc');$('#pNome').focus()};$('#pCancel').onclick=resetCalc;
 async function subirFoto(dataUrl){
   const sb=window._attoSb;if(!sb)return dataUrl;
@@ -836,12 +848,14 @@ async function migrarFotos(){
 $('#fCalc').addEventListener('submit',async e=>{e.preventDefault();
   const r=calc(),params={};C.forEach(k=>params[k]=num($('#'+k).value));
   const preco=$('#pPreco').value===''?Math.round(r.sug*100)/100:num($('#pPreco').value);
-  let foto=fotoAtual||null;
-  if(foto&&foto.startsWith('data:')){const sv=$('#pSave'),txt=sv.textContent;sv.disabled=true;sv.textContent='Enviando foto…';
-    try{foto=await subirFoto(foto)}catch(err){sv.disabled=false;sv.textContent=txt;fail(err);return}
+  const fotos=fotosAtual.slice();
+  if(fotos.some(f=>f.startsWith('data:'))){const sv=$('#pSave'),txt=sv.textContent;sv.disabled=true;
+    try{for(let i=0;i<fotos.length;i++)if(fotos[i].startsWith('data:')){sv.textContent=`Enviando foto ${i+1} de ${fotos.length}…`;fotos[i]=await subirFoto(fotos[i])}}
+    catch(err){sv.disabled=false;sv.textContent=txt;fail(err);return}
     sv.disabled=false;sv.textContent=txt}
+  const foto=fotos[0]||null;
   const pb=$('#ctBlack').value===''?null:Math.round(num($('#ctBlack').value)*100)/100;
-  const obj={nome:$('#pNome').value.trim(),custo:Math.round(r.custo*100)/100,preco,taxa:params.pTaxa,params,foto,cores:coresSel.slice(),
+  const obj={nome:$('#pNome').value.trim(),custo:Math.round(r.custo*100)/100,preco,taxa:params.pTaxa,params,foto,fotos,cores:coresSel.slice(),
     noCatalogo:$('#ctShow').checked,catalogo:$('#ctLoja').value,categoria:$('#ctCatg').value.trim(),prazo:$('#ctPrazo').value.trim(),
     medidas:$('#ctMed').value.trim(),material:$('#ctMat').value.trim(),descricao:$('#ctDesc').value.trim(),precoBlack:pb};
   if(editId)upd('produtos',editId,obj);else add('produtos',obj);
@@ -852,7 +866,7 @@ function editProd(id){
   $('#pNome').value=p.nome;
   if(p.params)C.forEach(k=>{if(p.params[k]!=null&&!(k==='pFil'&&filFixo()))$('#'+k).value=p.params[k]});
   $('#pPreco').value=p.preco!=null?p.preco:'';
-  fotoAtual=p.foto||null;coresSel=(p.cores||[]).slice();
+  fotosAtual=fotosDe(p);coresSel=(p.cores||[]).slice();
   $('#ctShow').checked=!!p.noCatalogo;$('#ctLoja').value=p.catalogo||'studio';$('#ctCatg').value=p.categoria||'';$('#ctPrazo').value=p.prazo||'';
   $('#ctMed').value=p.medidas||'';$('#ctMat').value=p.material||'';$('#ctDesc').value=p.descricao||'';$('#ctBlack').value=p.precoBlack!=null?p.precoBlack:'';catOff();drawFoto();drawCores();
   $('#calcTitle').textContent='Editando: '+p.nome;$('#pSave').textContent='Salvar alterações';$('#pCancel').hidden=false;
