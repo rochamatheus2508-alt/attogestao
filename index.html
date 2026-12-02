@@ -9,7 +9,7 @@
 <title>Atto Gestão</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: barra simples no topo; Painel = resumo do mês em linha + vendas e contas lado a lado; Produtos = calculadora + catálogo */
 :root{
@@ -226,6 +226,111 @@ fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--
 .ct-actions{display:flex;gap:8px;flex-wrap:wrap}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:760px){.catrow{grid-template-columns:repeat(2,minmax(0,1fr))}.catrow .withthumb{grid-column:1/-1}.catrow .sw-toggle{grid-column:1/-1}}
+/* ===== Catálogo (visual do catálogo online) ===== */
+#v-catalogo.ct-stage{--c-bg:#fff8f2;--c-fg:#221a2e;--c-muted:#6d6178;--c-card:#fff;--c-line:#eadfd6;--c-pink:#ff3d7f;--c-yellow:#ffc531;--c-teal:#17b8a6;--c-violet:#6c4bff;--c-ink:#0e0c16;
+  --c-disp:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--c-body:"Manrope",ui-sans-serif,system-ui,sans-serif;--c-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  background:var(--c-bg);color:var(--c-fg);font-family:var(--c-body);border-radius:18px;padding:22px;gap:18px;color-scheme:light}
+.ct-stage h2,.ct-stage h3{font-family:var(--c-disp)}
+.ct-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.ct-head .eyebrow{font-family:var(--c-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-muted)}
+.ct-head h2{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1;margin-top:4px}
+.ct-head h2 em{font-style:normal;color:var(--c-pink)}
+.ct-head p{margin:6px 0 0;color:var(--c-muted);font-size:13.5px}
+.ct-btns{display:flex;gap:8px;flex-wrap:wrap}
+.c-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:var(--c-body);min-height:40px}
+.c-btn.v{background:var(--c-violet);color:#fff}.c-btn.w{background:#fff;color:var(--c-fg);border:1.5px solid var(--c-line)}.c-btn.y{background:var(--c-yellow);color:var(--c-ink)}
+.c-btn:disabled{opacity:.6;cursor:wait}
+.ct-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ct-stat{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;color:#fff}
+.ct-stat b{font-family:var(--c-disp);font-weight:800;font-size:28px;line-height:1}
+.ct-stat span{font-size:12.5px;font-weight:600}
+.ct-stat.k1{background:var(--c-pink)}.ct-stat.k2{background:#1d2117;color:#e7e9df}.ct-stat.k2 b{color:#ff6a13}
+.ct-stat.k3{background:#fff;color:var(--c-fg);border:1.5px solid var(--c-line)}.ct-stat.k4{background:var(--c-yellow);color:var(--c-ink)}
+.ct-stat.k4.ok{background:#e9f7ef;color:#1f7a45}
+/* Black */
+.cb{background:var(--c-ink);color:#fff;border-radius:22px;padding:22px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px}
+.cb::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#6c3bf0;right:-100px;top:-120px;pointer-events:none}
+.cb::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#2ee6d6;right:40px;top:96px;pointer-events:none}
+.cb > *{position:relative;z-index:1;min-width:0}
+.cb-main{display:flex;flex-direction:column;gap:14px}
+.cb-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.cb-k{font-family:var(--c-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#2ee6d6}
+.cb-state{font-family:var(--c-mono);font-size:11px;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:#2a2540;color:#b9b2d9}
+.cb-state.on{background:#2ee6d6;color:var(--c-ink)}
+.cb-title{background:transparent;border:0;border-bottom:1.5px dashed #3a3456;color:#fff;font-family:var(--c-disp);font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.05;width:100%;padding:2px 0 6px}
+.cb-title:focus{outline:none;border-bottom-color:var(--c-yellow)}
+.cb-fields{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cb-fields label.lb{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#b9b2d9}
+.cb input[type=date],.cb input[type=text].cb-in{background:#1b1828;border:1px solid #3a3456;border-radius:10px;color:#fff;padding:8px 10px;min-height:38px;font-family:var(--c-body)}
+.cb input:focus{outline:2px solid var(--c-yellow);outline-offset:1px}
+.cb-cd{font-family:var(--c-mono);font-size:12.5px;background:#fff;color:var(--c-ink);padding:8px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.cb-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.cb-tier{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cb-tier > span{font-size:12.5px;font-weight:700;color:#e8e5f5}
+.cb-tier label{width:100%;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:12px 6px 10px;color:var(--c-ink);cursor:text}
+.cb-tier .pct{display:flex;align-items:baseline;justify-content:center}
+.cb-tier input{width:2.1ch;background:transparent;border:0;border-bottom:2px dashed rgba(14,12,22,.35);text-align:right;font-family:var(--c-disp);font-weight:800;font-size:clamp(22px,3.4vw,32px);color:inherit;padding:0;-moz-appearance:textfield}
+.cb-tier input::-webkit-outer-spin-button,.cb-tier input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cb-tier input:focus{outline:none;border-bottom-color:currentColor}
+.cb-tier b{font-family:var(--c-disp);font-weight:800;font-size:clamp(22px,3.4vw,32px)}
+.cb-tier small{font-family:var(--c-mono);font-size:10px;letter-spacing:.1em}
+.cb-t1 label{background:#2ee6d6;min-height:86px}.cb-t2 label{background:#7b3bff;color:#fff;min-height:102px}.cb-t2 input{border-bottom-color:rgba(255,255,255,.45)}
+.cb-t3 label{background:#ff3e7f;min-height:118px}.cb-t4 label{background:#ffd23f;min-height:134px}
+.cb-frete{display:flex;align-items:center;gap:10px;background:#2ee6d6;color:var(--c-ink);border-radius:14px;padding:8px 12px}
+.cb-frete input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1.5px dashed rgba(14,12,22,.35);font-weight:700;font-size:14px;color:var(--c-ink);padding:6px 2px;font-family:var(--c-body)}
+.cb-frete input:focus{outline:none;border-bottom-color:var(--c-ink)}
+.cb-art{display:flex;flex-direction:column;gap:8px}
+.cb-art .ph2{aspect-ratio:9/16;border-radius:14px;border:1.5px dashed #3a3456;background:#1b1828;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#b9b2d9;overflow:hidden;padding:10px}
+.cb-art .ph2 img{width:100%;height:100%;object-fit:cover;display:block;margin:-10px}
+.cb-art .ph2.has{padding:0}.cb-art .ph2.has img{margin:0}
+.cb-art .acts{display:flex;gap:6px;flex-wrap:wrap}
+.cb-art label.c-btn{font-size:12.5px;padding:8px 12px;min-height:34px}
+.cb-art button.mini{color:#b9b2d9}
+.cb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.cb-foot .note{font-size:12px;color:#b9b2d9;max-width:52ch}
+/* produtos */
+.cp{background:#fff;border:1px solid var(--c-line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.cp-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.cp-h h3{font-size:22px;font-weight:800}
+.cp-h span{font-size:12.5px;color:var(--c-muted)}
+.cp .chips{gap:8px}
+.cp .chip{border:1.5px solid var(--c-line);background:#fff;color:var(--c-fg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;min-height:36px;font-family:var(--c-body)}
+.cp .chip b{color:inherit;font-family:var(--c-mono);font-weight:500;font-size:11.5px;opacity:.75}
+.cp .chip[aria-pressed="true"]{background:var(--c-violet);border-color:var(--c-violet);color:#fff}
+.cp-search{width:100%;padding:11px 14px;border:1.5px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font-size:14px;font-family:var(--c-body)}
+.cp-search:focus{outline:2px solid var(--c-violet);outline-offset:1px}
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.cpc{border:1px solid var(--c-line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-width:0;transition:opacity .15s}
+.cpc.off .cpc-img,.cpc.off .cpc-name{opacity:.45}
+.cpc-img{aspect-ratio:1/1;position:relative;display:grid;place-items:center;overflow:hidden}
+.cpc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cpc-img svg.ico{width:42%;height:42%}
+.cpc-img .tag{position:absolute;left:8px;bottom:8px;font-family:var(--c-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.4);color:#fff;padding:3px 7px;border-radius:4px}
+.cpc-tg{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 10px 4px 5px;font-size:12px;font-weight:700;color:var(--c-fg);box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
+.cpc-tg input{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:999px;background:#d9d0c8;position:relative;margin:0;cursor:pointer;flex:0 0 auto;transition:background .15s}
+.cpc-tg input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.cpc-tg input:checked{background:#1fb86b}.cpc-tg input:checked::after{transform:translateX(14px)}
+.cpc-tg input:focus-visible{outline:2px solid var(--c-violet);outline-offset:2px}
+.cpc-body{padding:12px 12px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.cpc-name{font-weight:800;font-size:15px;line-height:1.2}
+.cpc-price{font-weight:800;color:var(--c-pink);font-variant-numeric:tabular-nums;font-size:14px}
+.cpc-price small{color:var(--c-muted);font-weight:600;font-size:12px;margin-left:4px}
+.cpc-warn{font-size:11.5px;font-weight:700;color:#b26b00;background:#fff4dc;border-radius:6px;padding:4px 7px;align-self:flex-start}
+.seg2{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--c-line);border-radius:10px;overflow:hidden}
+.seg2 label{text-align:center;font-size:12.5px;font-weight:700;padding:7px 4px;cursor:pointer;color:var(--c-muted);position:relative}
+.seg2 input{position:absolute;opacity:0;pointer-events:none}
+.seg2 label:has(input:checked){background:var(--c-pink);color:#fff}
+.seg2 label.t:has(input:checked){background:#1d2117;color:#ff8a3d}
+.seg2 label:has(input:focus-visible){outline:2px solid var(--c-violet);outline-offset:-2px}
+.cpc-fs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.cpc-fs label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--c-muted);font-weight:600;min-width:0}
+.cpc-fs input{border:1.5px solid var(--c-line);border-radius:9px;padding:7px 8px;font-size:13px;background:#fff;color:var(--c-fg);width:100%;min-width:0;font-family:var(--c-body)}
+.cpc-fs input:focus{outline:2px solid var(--c-violet);outline-offset:0;border-color:transparent}
+.cpc-edit{border:0;background:none;color:var(--c-violet);font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0;align-self:flex-start;font-family:var(--c-body)}
+.cpc-edit:hover{text-decoration:underline}
+.cp-empty{padding:28px 10px;text-align:center;color:var(--c-muted)}
+@media (max-width:900px){.cb{grid-template-columns:minmax(0,1fr)}.cb-art{flex-direction:row;align-items:center}.cb-art .ph2{width:110px;flex:0 0 auto}.cb-art .acts{flex-direction:column;align-items:flex-start}}
+@media (max-width:620px){#v-catalogo.ct-stage{padding:16px;border-radius:14px}.ct-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cb{padding:18px 16px}.cb-tier > span{font-size:11px}.cp{padding:14px}.cp-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -428,33 +533,52 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </section>
 
   <!-- CATÁLOGO -->
-  <section id="v-catalogo" class="wrap" hidden>
-    <div class="bar"><h2>Catálogo</h2>
-      <div class="ct-actions"><button class="btn g" type="button" id="ctCopy">Copiar link</button><a class="btn c" href="https://atto-catalogo.vercel.app" target="_blank" rel="noopener">Abrir catálogo ↗</a></div></div>
-    <div class="ct-sum" id="ctSum"></div>
-    <div class="card" id="bfCard">
-      <div class="card-h"><h3>Black no catálogo</h3><span class="hint" id="bfInfo"></span></div>
-      <form class="bfgrid" id="fBlack" autocomplete="off">
-        <label class="chk" style="color:var(--fg);min-height:36px"><input type="checkbox" id="bfOn"> Black ativa</label>
-        <div class="f wide"><label for="bfTit">Texto da faixa</label><input id="bfTit" type="text" maxlength="70" placeholder="Black Atto: ofertas especiais"></div>
-        <div class="f"><label for="bfFim">Termina em</label><input id="bfFim" type="date"></div>
-        <button class="btn y" type="submit">Salvar</button>
-        <div class="wide bf-tiers"><span class="hint">Desconto progressivo (% por quantidade de peças no pedido)</span>
-          <div class="bf-tg">
-            <div class="f"><label for="bfT1">1 peça</label><input id="bfT1" type="number" min="0" max="90" step="1" placeholder="15"></div>
-            <div class="f"><label for="bfT2">2 peças</label><input id="bfT2" type="number" min="0" max="90" step="1" placeholder="20"></div>
-            <div class="f"><label for="bfT3">3 peças</label><input id="bfT3" type="number" min="0" max="90" step="1" placeholder="25"></div>
-            <div class="f"><label for="bfT4">4+ peças</label><input id="bfT4" type="number" min="0" max="90" step="1" placeholder="30"></div>
-          </div></div>
-        <div class="f wide" style="grid-column:1/-1"><label for="bfEnt">Entrega (aparece na faixa)</label><input id="bfEnt" type="text" maxlength="80" placeholder="Entrega grátis em São Gonçalo e região"></div>
-      </form>
-      <span class="hint">Com o desconto progressivo preenchido, todos os produtos do Atto Studio entram na Black e o catálogo mostra o contador e a tabela de preços. O "Preço na Black" de um produto, se preenchido, substitui o desconto só nele. Depois da data final, tudo some sozinho.</span>
+  <section id="v-catalogo" class="wrap ct-stage" hidden>
+    <div class="ct-head">
+      <div><span class="eyebrow">Catálogo online · atto-catalogo.vercel.app</span>
+        <h2>O que o cliente <em>vê</em></h2>
+        <p>Tudo que você muda aqui aparece no catálogo na hora.</p></div>
+      <div class="ct-btns"><button class="c-btn w" type="button" id="ctCopy">Copiar link</button><a class="c-btn v" href="https://atto-catalogo.vercel.app" target="_blank" rel="noopener">Abrir catálogo ↗</a></div>
     </div>
-    <div class="card">
-      <div class="card-h"><h3>Produtos no catálogo</h3><span class="hint">As mudanças vão para o catálogo na hora.</span></div>
+    <div class="ct-stats" id="ctSum"></div>
+
+    <form class="cb" id="fBlack" autocomplete="off">
+      <div class="cb-main">
+        <div class="cb-row"><span class="cb-k">Campanha no Atto Studio</span>
+          <label class="cpc-tg" style="position:static;box-shadow:none"><input type="checkbox" id="bfOn"> <span id="bfOnTxt">Desligada</span></label></div>
+        <input class="cb-title" id="bfTit" type="text" maxlength="40" placeholder="Black December" aria-label="Nome da campanha">
+        <div class="cb-fields">
+          <label class="lb">Termina em<input id="bfFim" type="date"></label>
+          <span class="cb-cd" id="bfCd" hidden></span>
+          <span class="cb-state" id="bfInfo"></span>
+        </div>
+        <div><div class="cb-k" style="margin-bottom:8px">Desconto progressivo <span style="color:#b9b2d9">· toque no número para mudar</span></div>
+          <div class="cb-tiers">
+            <div class="cb-tier cb-t1"><span>1 peça</span><label><span class="pct"><input id="bfT1" type="number" min="0" max="90" step="1" placeholder="15" aria-label="Desconto para 1 peça"><b>%</b></span><small>OFF</small></label></div>
+            <div class="cb-tier cb-t2"><span>2 peças</span><label><span class="pct"><input id="bfT2" type="number" min="0" max="90" step="1" placeholder="20" aria-label="Desconto para 2 peças"><b>%</b></span><small>OFF</small></label></div>
+            <div class="cb-tier cb-t3"><span>3 peças</span><label><span class="pct"><input id="bfT3" type="number" min="0" max="90" step="1" placeholder="25" aria-label="Desconto para 3 peças"><b>%</b></span><small>OFF</small></label></div>
+            <div class="cb-tier cb-t4"><span>4+ peças</span><label><span class="pct"><input id="bfT4" type="number" min="0" max="90" step="1" placeholder="30" aria-label="Desconto para 4 ou mais peças"><b>%</b></span><small>OFF</small></label></div>
+          </div></div>
+        <div class="cb-frete"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+          <input id="bfEnt" type="text" maxlength="80" placeholder="Entrega grátis em São Gonçalo e região" aria-label="Texto da entrega"></div>
+        <div class="cb-foot"><span class="note">Todos os produtos do Atto Studio entram no desconto. Se um produto tiver "Preço na Black", esse preço vale só para ele. Depois da data final, a campanha sai do catálogo sozinha.</span>
+          <button class="c-btn y" type="submit" id="bfSave">Salvar campanha</button></div>
+      </div>
+      <div class="cb-art">
+        <div class="ph2" id="bfArtPrev">Sem arte</div>
+        <div class="acts">
+          <span class="cb-k">Arte da campanha</span>
+          <label class="c-btn w" for="bfArte">Trocar arte</label><input id="bfArte" type="file" accept="image/*" hidden>
+          <button class="mini" type="button" id="bfArteDel" hidden>Remover arte</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="cp">
+      <div class="cp-h"><h3>Produtos no catálogo</h3><span>Ligue a chave para o produto aparecer para os clientes.</span></div>
       <div class="chips" id="ctChips"></div>
-      <input class="search" id="ctSearch" type="search" placeholder="Buscar produto ou categoria" aria-label="Buscar no catálogo">
-      <div class="list" id="lCat"></div>
+      <input class="cp-search" id="ctSearch" type="search" placeholder="Buscar produto ou categoria" aria-label="Buscar no catálogo">
+      <div class="cp-grid" id="lCat"></div>
     </div>
   </section>
 
@@ -1010,61 +1134,99 @@ document.addEventListener('click',e=>{
 
 
 /* ---------- Black no catálogo ---------- */
-let bfLoaded=false;
+let bfLoaded=false,bfArte=null,bfArteNova=null,bfTimer=null;
+function bfDraw(){
+  const el=$('#bfArtPrev');
+  const src=bfArteNova||bfArte;
+  el.classList.toggle('has',!!src);
+  el.innerHTML=src?`<img src="${esc(src)}" alt="Arte da campanha">`:'Sem arte.<br>Envie a imagem que você posta no Instagram.';
+  $('#bfArteDel').hidden=!src;
+}
+function bfTick(){
+  const fim=$('#bfFim').value,cd=$('#bfCd');
+  if(!fim){cd.hidden=true;return}
+  const ms=new Date(fim+'T23:59:59-03:00')-new Date();
+  cd.hidden=false;
+  if(ms<=0){cd.textContent='Encerrada';return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  cd.textContent=`Faltam ${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}min`;
+}
 function renderBlack(){
   const c=store.config.find(x=>x.id==='black')||{};
   if(!bfLoaded&&store.produtos.length){bfLoaded=true;$('#bfOn').checked=!!c.ativa;$('#bfTit').value=c.titulo||'';$('#bfFim').value=c.fim||'';
-    const fx=Array.isArray(c.faixas)?c.faixas:[];['bfT1','bfT2','bfT3','bfT4'].forEach((k,i)=>$('#'+k).value=fx[i]!=null?fx[i]:'');$('#bfEnt').value=c.entrega||''}
-  const n=store.produtos.filter(p=>p.noCatalogo&&p.precoBlack!=null).length;
+    const fx=Array.isArray(c.faixas)?c.faixas:[];['bfT1','bfT2','bfT3','bfT4'].forEach((k,i)=>$('#'+k).value=fx[i]!=null?fx[i]:'');
+    $('#bfEnt').value=c.entrega||'';bfArte=c.arte||null;bfDraw();bfTick();clearInterval(bfTimer);bfTimer=setInterval(bfTick,30000)}
   const vivo=c.ativa&&(!c.fim||c.fim>=today());
-  const fx=Array.isArray(c.faixas)&&c.faixas.length?c.faixas:null;
-  $('#bfInfo').textContent=(vivo?'No ar':'Desligada')+(fx?` · ${fx[0]}% a ${fx[fx.length-1]}% off por quantidade`:` · ${n} produto${n===1?'':'s'} com preço da Black`);
-  $('#bfInfo').style.color=vivo?'var(--ok)':'';
+  const st=$('#bfInfo');st.textContent=vivo?'No ar no catálogo':(c.ativa?'Data encerrada':'Fora do ar');st.className='cb-state'+(vivo?' on':'');
+  $('#bfOnTxt').textContent=$('#bfOn').checked?'Ligada':'Desligada';
 }
+$('#bfOn').addEventListener('change',()=>{$('#bfOnTxt').textContent=$('#bfOn').checked?'Ligada':'Desligada'});
+$('#bfFim').addEventListener('input',bfTick);
+$('#bfArte').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
+    const M=1440,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    bfArteNova=c.toDataURL('image/jpeg',0.92);bfDraw()};img.src=rd.result};rd.readAsDataURL(f)});
+$('#bfArteDel').addEventListener('click',()=>{bfArte=null;bfArteNova=null;bfDraw()});
 $('#fBlack').addEventListener('submit',async e=>{e.preventDefault();
-  const atual=store.config.find(x=>x.id==='black')||{};const {id:_i,...resto}=atual;
-  const fx=['bfT1','bfT2','bfT3','bfT4'].map(k=>$('#'+k).value).filter(v=>v!=='').map(v=>Math.max(0,Math.min(90,Math.round(num(v)))));
-  await setDoc('config','black',{...resto,ativa:$('#bfOn').checked,titulo:$('#bfTit').value.trim(),fim:$('#bfFim').value,faixas:fx,entrega:$('#bfEnt').value.trim()});
-  bfLoaded=true;renderBlack()});
+  const sv=$('#bfSave');sv.disabled=true;sv.textContent='Salvando…';
+  try{
+    if(bfArteNova){sv.textContent='Enviando arte…';bfArte=await subirFoto(bfArteNova);bfArteNova=null}
+    const atual=store.config.find(x=>x.id==='black')||{};const {id:_i,...resto}=atual;
+    const fx=['bfT1','bfT2','bfT3','bfT4'].map(k=>$('#'+k).value).filter(v=>v!=='').map(v=>Math.max(0,Math.min(90,Math.round(num(v)))));
+    await setDoc('config','black',{...resto,ativa:$('#bfOn').checked,titulo:$('#bfTit').value.trim(),fim:$('#bfFim').value,faixas:fx,entrega:$('#bfEnt').value.trim(),arte:bfArte||null});
+    sv.textContent='Salvo ✓';bfDraw();renderBlack();
+  }catch(err){sv.textContent='Salvar campanha';fail(err)}
+  setTimeout(()=>{sv.disabled=false;sv.textContent='Salvar campanha'},1800);
+});
 
 /* ---------- gerenciar catálogo ---------- */
 let ctFilter='todos';
 const faltando=p=>[!p.foto&&'foto',!p.descricao&&'descrição',!p.categoria&&'categoria'].filter(Boolean);
 const lojaDe=p=>p.catalogo==='tatico'?'tatico':'studio';
+const CT_BG=['#ff3d7f','#ffc531','#17b8a6','#6c4bff'];
+const CT_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
+function ctImg(p,i){
+  if(p.foto)return `<img src="${esc(p.foto)}" alt="" loading="lazy">`;
+  return CT_ICO+'<span class="tag">Sem foto</span>';
+}
 function renderCatalogo(){
   const ps=store.produtos.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
   const on=ps.filter(p=>p.noCatalogo),nS=on.filter(p=>lojaDe(p)==='studio').length,nT=on.length-nS;
   const nOff=ps.length-on.length,nMiss=on.filter(p=>faltando(p).length).length;
-  $('#ctSum').innerHTML=`<span><b class="num">${nS}</b> no Atto Studio</span><span><b class="num">${nT}</b> no Atto Tático</span><span><b class="num">${nOff}</b> fora do catálogo</span>${nMiss?`<span class="soon-t">${nMiss} com informação faltando</span>`:''}`;
-  const chips=[['todos','Todos',ps.length],['on','No catálogo',on.length],['off','Fora do catálogo',nOff],['studio','Studio',nS],['tatico','Tático',nT],['miss','Faltando info',nMiss]];
-  $('#ctChips').innerHTML=chips.map(([k,l,n])=>`<button class="chip" type="button" data-ctf="${k}" aria-pressed="${ctFilter===k}">${l} <b class="num">${n}</b></button>`).join('');
-  const ae=document.activeElement;if($('#lCat').contains(ae)&&ae.matches('input,select'))return;
+  $('#ctSum').innerHTML=`<div class="ct-stat k1"><b class="num">${nS}</b><span>no Atto Studio</span></div><div class="ct-stat k2"><b class="num">${nT}</b><span>no Atto Tático</span></div><div class="ct-stat k3"><b class="num">${nOff}</b><span>fora do catálogo</span></div><div class="ct-stat k4${nMiss?'':' ok'}"><b class="num">${nMiss}</b><span>${nMiss?'com informação faltando':'tudo completo'}</span></div>`;
+  const chips=[['todos','Todos',ps.length],['on','No catálogo',on.length],['off','Fora',nOff],['studio','Studio',nS],['tatico','Tático',nT],['miss','Faltando info',nMiss]];
+  $('#ctChips').innerHTML=chips.map(([k,l,n])=>`<button class="chip" type="button" data-ctf="${k}" aria-pressed="${ctFilter===k}">${l} <b>${n}</b></button>`).join('');
+  const ae=document.activeElement;if($('#lCat').contains(ae)&&ae.matches('input[type=text],input[type=number]'))return;
   const q=norm($('#ctSearch').value);
   let list=ps.filter(p=>ctFilter==='todos'||(ctFilter==='on'&&p.noCatalogo)||(ctFilter==='off'&&!p.noCatalogo)||
     (ctFilter==='studio'&&p.noCatalogo&&lojaDe(p)==='studio')||(ctFilter==='tatico'&&p.noCatalogo&&lojaDe(p)==='tatico')||(ctFilter==='miss'&&p.noCatalogo&&faltando(p).length));
   if(q)list=list.filter(p=>norm(p.nome).includes(q)||norm(p.categoria).includes(q));
-  $('#lCat').innerHTML=list.length?list.map(p=>{const m=faltando(p);return `<div class="catrow${p.noCatalogo?'':' off'}" data-pid="${esc(p.id)}">
-    <div class="withthumb">${thumbHtml(p,'')}<div style="min-width:0"><div class="t">${esc(p.nome)}</div>
-      <div class="m num">${brl(p.preco)}${p.precoBlack!=null?` · na Black ${brl(p.precoBlack)}`:''}</div>
-      ${p.noCatalogo&&m.length?`<div class="m soon-t">Falta ${m.join(', ')}</div>`:''}</div></div>
-    <label class="sw-toggle"><input type="checkbox" data-ct="noCatalogo"${p.noCatalogo?' checked':''} aria-label="Mostrar ${esc(p.nome)} no catálogo"><span>No catálogo</span></label>
-    <div class="f"><label>Loja</label><select data-ct="catalogo"><option value="studio"${lojaDe(p)==='studio'?' selected':''}>Studio</option><option value="tatico"${lojaDe(p)==='tatico'?' selected':''}>Tático</option></select></div>
-    <div class="f"><label>Categoria</label><input data-ct="categoria" type="text" maxlength="40" list="dlCatg" value="${esc(p.categoria||'')}" placeholder="Ex.: Natal"></div>
-    <div class="f"><label>Preço na Black</label><input data-ct="precoBlack" type="number" min="0" step="0.01" value="${p.precoBlack!=null?p.precoBlack:''}" placeholder="—"></div>
-    <button class="mini" type="button" data-edit="${esc(p.id)}">Editar detalhes</button>
-  </div>`}).join(''):`<div class="empty">${ps.length?'Nenhum produto neste filtro.':'Cadastre produtos na Precificação para colocá-los no catálogo.'}</div>`;
+  $('#lCat').innerHTML=list.length?list.map((p,i)=>{const m=faltando(p),lj=lojaDe(p),bg=lj==='tatico'?'linear-gradient(160deg,#262b1c,#1a1e13)':CT_BG[i%4];
+    return `<article class="cpc${p.noCatalogo?'':' off'}" data-pid="${esc(p.id)}">
+    <div class="cpc-img" style="background:${p.foto?'#f3ece6':bg}">${ctImg(p,i)}
+      <label class="cpc-tg"><input type="checkbox" data-ct="noCatalogo"${p.noCatalogo?' checked':''} aria-label="Mostrar ${esc(p.nome)} no catálogo">${p.noCatalogo?'No catálogo':'Escondido'}</label></div>
+    <div class="cpc-body">
+      <div class="cpc-name">${esc(p.nome)}</div>
+      <div class="cpc-price num">${brl(p.preco)}${p.precoBlack!=null?`<small>Black ${brl(p.precoBlack)}</small>`:''}</div>
+      ${p.noCatalogo&&m.length?`<span class="cpc-warn">Falta ${m.join(', ')}</span>`:''}
+      <div class="seg2" role="radiogroup" aria-label="Loja"><label><input type="radio" name="lj-${esc(p.id)}" value="studio" data-ct="catalogo"${lj==='studio'?' checked':''}>Studio</label><label class="t"><input type="radio" name="lj-${esc(p.id)}" value="tatico" data-ct="catalogo"${lj==='tatico'?' checked':''}>Tático</label></div>
+      <div class="cpc-fs"><label>Categoria<input data-ct="categoria" type="text" maxlength="40" list="dlCatg" value="${esc(p.categoria||'')}" placeholder="Ex.: Natal"></label>
+        <label>Preço Black<input data-ct="precoBlack" type="number" min="0" step="0.01" value="${p.precoBlack!=null?p.precoBlack:''}" placeholder="—"></label></div>
+      <button class="cpc-edit" type="button" data-edit="${esc(p.id)}">Editar foto e descrição →</button>
+    </div></article>`}).join(''):`<div class="cp-empty">${ps.length?'Nenhum produto neste filtro.':'Cadastre produtos na Precificação para colocá-los no catálogo.'}</div>`;
 }
 $('#lCat').addEventListener('change',e=>{const el=e.target.closest('[data-ct]');if(!el)return;
   const id=el.closest('[data-pid]').dataset.pid,k=el.dataset.ct;
   let v=el.type==='checkbox'?el.checked:el.value.trim();
   if(k==='precoBlack')v=v===''?null:Math.round(num(v)*100)/100;
-  el.blur();upd('produtos',id,{[k]:v});
+  if(el.type!=='radio')el.blur();upd('produtos',id,{[k]:v});
 });
 $('#lCat').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=text],input[type=number]')){e.preventDefault();e.target.blur()}});
 $('#ctChips').addEventListener('click',e=>{const b=e.target.closest('[data-ctf]');if(!b)return;ctFilter=b.dataset.ctf;renderCatalogo()});
 $('#ctSearch').addEventListener('input',renderCatalogo);
 $('#ctCopy').addEventListener('click',async()=>{const b=$('#ctCopy'),url='https://atto-catalogo.vercel.app';
-  try{await navigator.clipboard.writeText(url);b.textContent='Link copiado'}catch(e){b.textContent=url}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copiado ✓'}catch(e){b.textContent=url}
   setTimeout(()=>{b.textContent='Copiar link'},2500)});
 drawFoto();drawCores();drawCalc();render();
 
