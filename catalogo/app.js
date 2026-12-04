@@ -23,6 +23,14 @@
 .lb-sl{flex:0 0 100%;height:100%;box-sizing:border-box;scroll-snap-align:center;display:grid;place-items:center;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .lb-sl img{max-width:100%;max-height:calc(100dvh - 100px);object-fit:contain;display:block}
 .lb .gal-nav{background:rgba(255,255,255,.14);color:#fff}
+.apd{font-size:.68em;font-weight:600;color:var(--muted);margin-right:5px;letter-spacing:0}
+.fx-list{margin:2px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.fx-list h4{margin:0 0 2px;font-size:11px;font-family:var(--f-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fx-it{display:flex;align-items:baseline;gap:8px;min-width:0}
+.fx-it span{min-width:0;overflow-wrap:anywhere}
+.fx-it i{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px);min-width:16px}
+.fx-it b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx-obs{font-size:12.5px;color:var(--muted)}
 @media (max-width:719px){.lb .gal-nav{display:none}}
 `;
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -89,8 +97,11 @@ function tickCd(){
   el.innerHTML = [[d,"dias"],[two(h),"horas"],[two(m),"min"],[two(sec),"seg"]].map(([v,l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");
 }
 const bdPreco = (p, pct) => p.price == null ? null : Math.round(p.price * (100 - pct)) / 100;
-const precoEf = p => emBlack(p) ? p.precoBlack : p.price;
-const priceHtml = p => emBlack(p) ? `<span class="price-old">${fmt(p.price)}</span>${fmt(p.precoBlack)}` : fmt(p.price);
+const temFx = p => Array.isArray(p.opcoes) && p.opcoes.length > 0;
+const minFx = p => Math.min(...p.opcoes.map(o => Number(o.preco)));
+const precoEf = p => temFx(p) ? minFx(p) : (emBlack(p) ? p.precoBlack : p.price);
+const priceHtml = p => temFx(p) ? `<span class="apd">A partir de</span>${fmt(minFx(p))}` : emBlack(p) ? `<span class="price-old">${fmt(p.price)}</span>${fmt(p.precoBlack)}` : fmt(p.price);
+const fxHtml = p => temFx(p) ? `<div class="fx-list"><h4>Valores</h4>${p.opcoes.slice().sort((a,b)=>a.preco-b.preco).map(o => `<div class="fx-it"><span>${esc(o.cond)}</span><i></i><b>${fmt(o.preco)}</b></div>`).join("")}${p.faixaObs ? `<span class="fx-obs">${esc(p.faixaObs)}</span>` : ""}</div>` : "";
 function bfFaltam(){
   if (!BLACK || !BLACK.fim) return "";
   const fim = new Date(BLACK.fim + "T23:59:59"), ms = fim - new Date();
@@ -217,6 +228,7 @@ function openModal(id){
     <h3 id="m-title">${esc(p.nome)}</h3>
     <span class="price">${priceHtml(p)}</span>${emBlack(p) && BLACK.fim ? `<span class="card-cat">Preço da Black até ${BLACK.fim.split("-").reverse().slice(0,2).join("/")}</span>` : ""}
     ${bdAtiva(view) && p.price != null && !emBlack(p) ? `<dl class="bd-table">${FAIXAS().slice(0,4).map((v,k,a) => `<dt>${k===a.length-1 ? (k+1)+" ou mais peças" : (k+1)+(k?" peças":" peça")}</dt><span class="off">${v}% off</span><dd>${fmt(bdPreco(p,v))} cada</dd>`).join("")}</dl><span class="card-cat">Desconto da ${esc(BLACK.titulo||"Black")} até ${dataCurta(BLACK.fim)}. Vale misturar produtos.</span>` : ""}
+    ${fxHtml(p)}
     <p style="margin:0;white-space:pre-line">${esc(p.desc)}</p>
     <dl class="specs">
       ${p.med ? `<dt>Medidas</dt><dd>${esc(p.med)}</dd>` : ""}
@@ -269,7 +281,8 @@ async function sbGet(path){
     prods.forEach(r => {
       const k = r.catalogo === "tatico" ? "tatico" : "studio";
       DATA[k].produtos.push({ id: r.id, nome: r.nome || "", cat: r.categoria || "Outros", price: r.preco, precoBlack: r.preco_black,
-        desc: r.descricao || "", med: r.medidas || "", material: r.material || "", cores: Array.isArray(r.cores) ? r.cores : [], prazo: r.prazo || "", foto: r.foto || "", fotos: Array.isArray(r.fotos) ? r.fotos : [] });
+        desc: r.descricao || "", med: r.medidas || "", material: r.material || "", cores: Array.isArray(r.cores) ? r.cores : [], prazo: r.prazo || "", foto: r.foto || "", fotos: Array.isArray(r.fotos) ? r.fotos : [],
+        opcoes: Array.isArray(r.opcoes) ? r.opcoes.filter(o => o && o.cond && o.preco != null) : [], faixaObs: r.faixa_obs || "" });
     });
     carregado = true;
   } catch (e) { erroCarga = true; }

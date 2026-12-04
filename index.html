@@ -201,6 +201,14 @@ fieldset.catbox{border:1px solid var(--line);border-radius:8px;padding:12px;marg
 fieldset.catbox legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--yellow)}
 .catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .catgrid .wide{grid-column:1/-1}
+.fx-box{grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fx-box[data-on="0"] .fx-body{display:none}
+.fx-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 32px;gap:8px;align-items:center}
+.fx-row input{background:var(--night);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px;width:100%;color:inherit;font:inherit}
+.fx-row input:focus{border-color:var(--cyan);outline:none}
+.fx-row .fx-del{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.fx-head{display:grid;grid-template-columns:minmax(0,1fr) 120px 32px;gap:8px;font-size:11.5px;color:var(--muted)}
+.fx-prev{font-size:12.5px;color:var(--muted)}.fx-prev b{color:var(--fg)}
 .catgrid textarea{background:var(--night);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:72px;width:100%;resize:vertical;font:inherit;color:inherit}
 .catgrid textarea:focus{border-color:var(--cyan);outline:none}
 .catbox[data-off="1"] .catgrid{opacity:.45}
@@ -467,6 +475,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
               <div class="f"><label for="ctMat">Material</label><input id="ctMat" type="text" maxlength="60" placeholder="Ex.: PLA Velvet"></div>
               <div class="f"><label for="ctBlack">Preço na Black (R$)</label><input id="ctBlack" type="number" min="0" step="0.01" placeholder="Vazio = fora da Black"></div>
               <div class="f wide"><label for="ctDesc">Descrição para o cliente</label><textarea id="ctDesc" maxlength="600" placeholder="O que é a peça, onde usar, detalhes do acabamento"></textarea></div>
+              <div class="fx-box" id="fxBox" data-on="0">
+                <label class="chk" style="color:var(--fg)"><input type="checkbox" id="fxOn"> Faixa de preço: mostrar "A partir de R$" e uma lista de valores com condições</label>
+                <div class="fx-body">
+                  <div class="fx-head"><span>Condição (ex.: Tamanho P, Com nome, Kit com 3)</span><span>Valor (R$)</span><span></span></div>
+                  <div id="fxRows"></div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn g" type="button" id="fxAdd">+ Adicionar valor</button><span class="fx-prev" id="fxPrev"></span></div>
+                  <div class="f"><label for="fxObs">Observação (opcional)</label><input id="fxObs" type="text" maxlength="140" placeholder="Ex.: Valores para pagamento no Pix. Outros tamanhos sob consulta."></div>
+                </div>
+              </div>
             </div>
             <span class="hint">A foto e as cores marcadas acima também aparecem no catálogo.</span>
           </fieldset>
@@ -803,6 +820,19 @@ $('#fixFil').onclick=async()=>{const v=Math.round(num($('#pFil').value)*100)/100
 let autoRecalc=null,autoFeito=false;
 function agendarRecalc(){if(autoFeito||!filFixo())return;clearTimeout(autoRecalc);autoRecalc=setTimeout(()=>{autoFeito=true;recalcTudo(null,true)},2500)}
 $('#useSug').onclick=()=>{$('#pPreco').value=calc().sug.toFixed(2);drawCalc()};
+
+/* ---------- faixa de preço ("A partir de") ---------- */
+function fxRow(o){return `<div class="fx-row"><input type="text" maxlength="60" data-fx="cond" value="${esc(o&&o.cond||'')}" placeholder="Condição" aria-label="Condição"><input type="number" min="0" step="0.01" data-fx="preco" value="${o&&o.preco!=null?o.preco:''}" placeholder="0,00" aria-label="Valor"><button class="fx-del" type="button" aria-label="Remover valor">✕</button></div>`}
+function fxSet(on,ops,obs){$('#fxOn').checked=!!on;$('#fxBox').dataset.on=on?'1':'0';
+  const l=(ops&&ops.length)?ops:[{},{}];$('#fxRows').innerHTML=l.map(fxRow).join('');$('#fxObs').value=obs||'';fxPrev()}
+function fxGet(){return [...document.querySelectorAll('#fxRows .fx-row')].map(r=>{const c=r.querySelector('[data-fx=cond]').value.trim(),v=r.querySelector('[data-fx=preco]').value;
+  return {cond:c,preco:v===''?null:Math.round(num(v)*100)/100}}).filter(o=>o.cond&&o.preco!=null)}
+function fxPrev(){const o=fxGet();$('#fxPrev').innerHTML=o.length?`No catálogo: <b>A partir de ${brl(Math.min(...o.map(x=>x.preco)))}</b>`:'Preencha a condição e o valor.'}
+$('#fxOn').addEventListener('change',()=>{$('#fxBox').dataset.on=$('#fxOn').checked?'1':'0';if($('#fxOn').checked&&!$('#fxRows').children.length)fxSet(true,[],'')});
+$('#fxAdd').onclick=()=>{$('#fxRows').insertAdjacentHTML('beforeend',fxRow({}));$('#fxRows').lastElementChild.querySelector('input').focus()};
+$('#fxRows').addEventListener('click',e=>{const d=e.target.closest('.fx-del');if(d){d.closest('.fx-row').remove();fxPrev()}});
+$('#fxRows').addEventListener('input',fxPrev);
+const aPartir=p=>p&&p.faixaOn&&Array.isArray(p.opcoes)&&p.opcoes.length?Math.min(...p.opcoes.map(o=>o.preco)):null;
 let fotosAtual=[],coresSel=[];const MAXF=8;
 const fotosDe=p=>Array.isArray(p.fotos)&&p.fotos.length?p.fotos.filter(Boolean):(p.foto?[p.foto]:[]);
 function drawFoto(){
@@ -828,7 +858,7 @@ $('#pFoto').addEventListener('change',async e=>{const fs=[...(e.target.files||[]
   for(const f of fs){if(fotosAtual.length>=MAXF)break;const d=await lerFoto(f);if(d){fotosAtual.push(d);drawFoto()}}});
 function catOff(){$('#catBox').dataset.off=$('#ctShow').checked?'0':'1'}
 $('#ctShow').addEventListener('change',catOff);
-function resetCalc(){$('#fCalc').reset();setTimeout(catOff,0);editId=null;fotosAtual=[];coresSel=[];drawFoto();drawCores();applyFil(true);$('#calcTitle').textContent='Calculadora de preço';$('#pSave').textContent='Salvar produto';$('#pCancel').hidden=true;drawCalc()}
+function resetCalc(){$('#fCalc').reset();setTimeout(catOff,0);editId=null;fotosAtual=[];coresSel=[];fxSet(false,[],'');drawFoto();drawCores();applyFil(true);$('#calcTitle').textContent='Calculadora de preço';$('#pSave').textContent='Salvar produto';$('#pCancel').hidden=true;drawCalc()}
 $('#calcReset').onclick=resetCalc;$('#newProd').onclick=()=>{resetCalc();go('calc');$('#pNome').focus()};$('#pCancel').onclick=resetCalc;
 async function subirFoto(dataUrl){
   const sb=window._attoSb;if(!sb)return dataUrl;
@@ -857,7 +887,7 @@ $('#fCalc').addEventListener('submit',async e=>{e.preventDefault();
   const pb=$('#ctBlack').value===''?null:Math.round(num($('#ctBlack').value)*100)/100;
   const obj={nome:$('#pNome').value.trim(),custo:Math.round(r.custo*100)/100,preco,taxa:params.pTaxa,params,foto,fotos,cores:coresSel.slice(),
     noCatalogo:$('#ctShow').checked,catalogo:$('#ctLoja').value,categoria:$('#ctCatg').value.trim(),prazo:$('#ctPrazo').value.trim(),
-    medidas:$('#ctMed').value.trim(),material:$('#ctMat').value.trim(),descricao:$('#ctDesc').value.trim(),precoBlack:pb};
+    medidas:$('#ctMed').value.trim(),material:$('#ctMat').value.trim(),descricao:$('#ctDesc').value.trim(),precoBlack:pb,faixaOn:$('#fxOn').checked&&fxGet().length>0,opcoes:fxGet(),faixaObs:$('#fxObs').value.trim()};
   if(editId)upd('produtos',editId,obj);else add('produtos',obj);
   resetCalc();go('produtos');
 });
@@ -868,7 +898,7 @@ function editProd(id){
   $('#pPreco').value=p.preco!=null?p.preco:'';
   fotosAtual=fotosDe(p);coresSel=(p.cores||[]).slice();
   $('#ctShow').checked=!!p.noCatalogo;$('#ctLoja').value=p.catalogo||'studio';$('#ctCatg').value=p.categoria||'';$('#ctPrazo').value=p.prazo||'';
-  $('#ctMed').value=p.medidas||'';$('#ctMat').value=p.material||'';$('#ctDesc').value=p.descricao||'';$('#ctBlack').value=p.precoBlack!=null?p.precoBlack:'';catOff();drawFoto();drawCores();
+  $('#ctMed').value=p.medidas||'';$('#ctMat').value=p.material||'';$('#ctDesc').value=p.descricao||'';$('#ctBlack').value=p.precoBlack!=null?p.precoBlack:'';fxSet(p.faixaOn,p.opcoes,p.faixaObs);catOff();drawFoto();drawCores();
   $('#calcTitle').textContent='Editando: '+p.nome;$('#pSave').textContent='Salvar alterações';$('#pCancel').hidden=false;
   go('calc');drawCalc();$('#pNome').focus();
 }
@@ -1222,7 +1252,7 @@ function renderCatalogo(){
       <label class="cpc-tg"><input type="checkbox" data-ct="noCatalogo"${p.noCatalogo?' checked':''} aria-label="Mostrar ${esc(p.nome)} no catálogo">${p.noCatalogo?'No catálogo':'Escondido'}</label></div>
     <div class="cpc-body">
       <div class="cpc-name">${esc(p.nome)}</div>
-      <div class="cpc-price num">${brl(p.preco)}${p.precoBlack!=null?`<small>Black ${brl(p.precoBlack)}</small>`:''}</div>
+      <div class="cpc-price num">${aPartir(p)!=null?`<small style="display:inline;margin:0">a partir de </small>${brl(aPartir(p))}`:brl(p.preco)}${p.precoBlack!=null?`<small>Black ${brl(p.precoBlack)}</small>`:''}</div>
       ${p.noCatalogo&&m.length?`<span class="cpc-warn">Falta ${m.join(', ')}</span>`:''}
       <div class="seg2" role="radiogroup" aria-label="Loja"><label><input type="radio" name="lj-${esc(p.id)}" value="studio" data-ct="catalogo"${lj==='studio'?' checked':''}>Studio</label><label class="t"><input type="radio" name="lj-${esc(p.id)}" value="tatico" data-ct="catalogo"${lj==='tatico'?' checked':''}>Tático</label></div>
       <div class="cpc-fs"><label>Categoria<input data-ct="categoria" type="text" maxlength="40" list="dlCatg" value="${esc(p.categoria||'')}" placeholder="Ex.: Natal"></label>
